@@ -1,1 +1,247 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBM HR Analytics | Workforce Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">HR</div>
+            <div>
+                <h2>PeoplePulse</h2>
+                <small>HR ANALYTICS</small>
+            </div>
+        </div>
+
+        <p class="menu-title">WORKSPACE</p>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+            <a href="#attrition" class="nav-link">◈ Attrition Analysis</a>
+            <a href="#workforce" class="nav-link">♙ Workforce</a>
+            <a href="#satisfaction" class="nav-link">☆ Satisfaction</a>
+            <a href="#data" class="nav-link">▤ Dataset</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="online-dot"></div>
+            <span id="connectionStatus">Sample data loaded</span>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKFORCE INTELLIGENCE PLATFORM</p>
+                <h1>HR Analytics Dashboard</h1>
+                <p class="subtitle">Explore employee trends and workforce insights.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="upload-btn" onclick="document.getElementById('csvFile').click()">
+                    ↑ Upload CSV
+                </button>
+                <input type="file" id="csvFile" accept=".csv" hidden>
+                <div class="avatar">HR</div>
+            </div>
+        </header>
+
+        <section class="filter-bar">
+            <div>
+                <label>Department</label>
+                <select id="departmentFilter">
+                    <option value="All">All Departments</option>
+                </select>
+            </div>
+            <div class="dataset-info">
+                <span class="status-dot"></span>
+                IBM HR Employee Dataset
+            </div>
+        </section>
+
+        <section id="dashboard">
+            <div class="section-title">
+                <div>
+                    <h2>Workforce Overview</h2>
+                    <p>Key employee performance indicators</p>
+                </div>
+                <span class="live-tag">● LIVE ANALYTICS</span>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>Total Employees</span>
+                        <span class="icon blue">♙</span>
+                    </div>
+                    <h2 id="totalEmployees">1,470</h2>
+                    <p>Employees in dataset</p>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>Active Employees</span>
+                        <span class="icon green">✓</span>
+                    </div>
+                    <h2 id="activeEmployees">1,233</h2>
+                    <p>Employees retained</p>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>Employees Left</span>
+                        <span class="icon orange">↗</span>
+                    </div>
+                    <h2 id="employeesLeft">237</h2>
+                    <p>Recorded attrition</p>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>Attrition Rate</span>
+                        <span class="icon red">%</span>
+                    </div>
+                    <h2 id="attritionRate">16.12%</h2>
+                    <p>Employee turnover percentage</p>
+                </div>
+            </div>
+
+            <div class="secondary-grid">
+                <div class="mini-card">
+                    <span>Average Employee Age</span>
+                    <strong id="averageAge">36.9 years</strong>
+                </div>
+                <div class="mini-card">
+                    <span>Average Monthly Income</span>
+                    <strong id="averageIncome">₹6,502</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-grid" id="attrition">
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Attrition by Department</h3>
+                        <p>Employee turnover percentage</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Employee Attrition</h3>
+                        <p>Retained vs departed employees</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="attritionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card" id="workforce">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Gender Distribution</h3>
+                        <p>Workforce demographics</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Age Distribution</h3>
+                        <p>Employee age groups</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card" id="satisfaction">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Attrition by Job Satisfaction</h3>
+                        <p>Employees leaving by satisfaction level</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="satisfactionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Average Monthly Income</h3>
+                        <p>Department-wise salary comparison</p>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="chart-card dataset-section" id="data">
+            <div class="chart-heading">
+                <div>
+                    <h3>Employee Dataset</h3>
+                    <p>Preview of employee records</p>
+                </div>
+                <span id="recordCount">Showing 10 records</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Age</th>
+                            <th>Department</th>
+                            <th>Job Role</th>
+                            <th>Gender</th>
+                            <th>Monthly Income</th>
+                            <th>Attrition</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            IBM HR Analytics Project · Employee Data Visualization & Techniques
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
